@@ -12,3 +12,4 @@
 نموذج الجمل ثلاثي الأبعاد: Dromedary Camel من Mint (https://mint.gg/free-3d-models/dromedary-camel) برخصة CC0 1.0، مضغوط بـgltf-transform.
 حركة أرجل الجمال ورقابها وذيولها بشيذر رؤوس على نفس نموذج Mint CC0؛ البوابة بعد ساحة الجمهور في نهاية المحور.
 علم المملكة: خامة رسمية من Wikimedia Commons (Flag of Saudi Arabia.svg، ملك عام) في assets/saudi-flag.png، والأعلام كلها بوجهين صحيحين من الأمام والخلف.
+نماذج واقعية إضافية من Mint برخصة CC0 1.0، مضغوطة Draco+WebP: Arab Man in Thobe، Arab Sheikh in Bisht، Arab Woman in Abaya (جمهور ومصورون)، Professional Video Camera وCamera Tripod (منصة البعد الإعلامي)، Date Palm Tree (النخيل). روابطها وتفاصيل فحصها ورفض نموذجي المدرج المعدني والمانيكان الجالس في SCENE-AUDIT.md.

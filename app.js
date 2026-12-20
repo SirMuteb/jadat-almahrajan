@@ -29,7 +29,7 @@ document.querySelectorAll("[data-count]").forEach(el => cio.observe(el));
 const ZONES = {
   overview: ["المشهد العام للجادة", "تصور متكامل يوضح الجادة بطولها، وساحة الجمهور بمدرجاتها المؤقتة، والبوابة الرئيسية للمهرجان. اختر منطقة لاستكشافها عن قرب.", [105, 70, 145], [0, 0, -24]],
   gate: ["البوابة الرئيسية لجادة المهرجان", "مدخل رئيسي يستقبل الزوار ويعلن هوية الجادة، بتصميم مستوحى من الطابع النجدي بشرفات مثلثة وزخارف تراثية، وهو منشأة مؤقتة قابلة للفك والتركيب وإعادة الاستخدام في المواسم اللاحقة، وترتبط مباشرة بساحة الجمهور.", [30, 16, -76], [0, 10, -124]],
-  arena: ["ساحة الجمهور (المدرجات)", "مدرجات مؤقتة منحنية بمظلات قماشية تستوعب أعداداً كبيرة لمتابعة المسيرات والفعاليات، وفيها مدرج مستقل لمنصة البعد الإعلامي والوفود والسياح. تستضيف أيضاً المزادات والاحتفالات والبرامج التراثية.", [-58, 33, -28], [4, 5, -80]],
+  arena: ["ساحة الجمهور (المدرجات)", "مدرجات مؤقتة منحنية بمظلات قماشية تستوعب أعداداً كبيرة لمتابعة المسيرات والفعاليات، وفيها مدرج مستقل لمنصة البعد الإعلامي والوفود والسياح. تستضيف أيضاً المزادات والاحتفالات والبرامج التراثية.", [-56, 30, -28], [18, 5, -78]],
   investment: ["الجادة الاستثمارية (500 متر)", "مسار للمسيرات يتكامل مع مواقع تجارية وخدمات ضيافة ومطاعم ومقاهٍ: أكشاك ومحلات بأسقف قماشية وجلسات خارجية وأحواض نخل على جانبي النصف الثاني من الجادة، لخدمة زوار المهرجان طوال اليوم.", [40, 17, 6], [0, 3, -34]],
   festive: ["الجادة الاحتفالية (500 متر)", "مسار مخصص للمسيرات والاحتفاء بالمنقيات، دون أنشطة تجارية: أعلام المملكة وأعلام نادي الإبل على الجانبين، وممرات مشاة آمنة خلف سياج قصير، ومشهد احتفالي يليق بالموروث.", [38, 15, 92], [0, 3, 52]],
   track: ["مسار الإبل (المسار المركزي)", "مسار مخصص حصرياً لمسير المنقيات ومرافقيها أثناء العرض، محاط بفواصل آمنة، ويعمل دون تدخل الجمهور أو المشاة أو المركبات، متصلاً بطول 1,000 متر عبر القسمين دون انقطاع.", [17, 7, 34], [0, 3, 6]],
@@ -273,7 +273,30 @@ for (let i = 0; i < 9; i++) {
   b.position.set(x, 7.4, z); b.rotation.y = Math.PI / 2; gInv.add(b);
 }});
 
-/* ---------- نخيل بسعف مرسوم واقعي ---------- */
+/* نماذج واقعية جاهزة CC0 من Mint (موثقة في SCENE-AUDIT.md) */
+const modelQueue=[];
+function loadModel(file,cb){modelQueue.push([file,cb]);}
+function cloneModel(proto,height){
+  const bb=new THREE.Box3().setFromObject(proto),sz=bb.getSize(new THREE.Vector3());
+  const o=proto.clone(true),sc=height/sz.y;o.scale.setScalar(sc);
+  o.position.y=-bb.min.y*sc;
+  o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;}});
+  const g=new THREE.Group();g.add(o);return g;
+}
+{
+  const draco=new DRACOLoader();draco.setDecoderPath("models/draco/");
+  const loader=new GLTFLoader();loader.setDRACOLoader(draco);
+  const cache={};
+  window.__loadQueuedModels=()=>{
+    modelQueue.forEach(([file,cb])=>{
+      if(cache[file]){cache[file].then(cb);return;}
+      cache[file]=new Promise(res=>loader.load("models/"+file,g=>res(g.scene),undefined,e=>console.error("MODEL",file,e)));
+      cache[file].then(cb);
+    });
+  };
+}
+
+/* ---------- نخيل: نموذج نخلة تمر واقعي CC0 ---------- */
 let frondTex = null;
 function makeFrondTex() {
   if (frondTex) return frondTex;
@@ -299,58 +322,9 @@ function makeFrondTex() {
   return frondTex;
 }
 function palm(x, z, parent, s = 1) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
-  g.rotation.y = Math.random() * 6.28; parent.add(g);
-  const lean = (Math.random() - .5) * .1;
-  let px = 0;
-  for (let i = 0; i < 7; i++) {
-    const seg = cyl(.3 - i * .022, .38 - i * .022, 1.35, MAT.trunk, px, .67 + i * 1.22, 0, g, 9);
-    seg.rotation.z = lean; px += lean * 1.22;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.35 - i * .022, .055, 5, 11), MAT.woodD);
-    ring.rotation.x = Math.PI / 2; ring.position.set(px, 1.28 + i * 1.22, 0); g.add(ring);
-    for (let k = 0; k < 5; k++) {
-      const a = k / 5 * 6.28 + i * .7;
-      const stub = box(.16, .3, .1, MAT.woodD, px + Math.cos(a) * .34, 1 + i * 1.22, Math.sin(a) * .34, g);
-      stub.rotation.y = -a; stub.rotation.x = .4;
-    }
-  }
-  const topY = 8.9;
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(.62, 10, 8), M(0x6b7a35));
-  crown.scale.y = .75; crown.position.set(px, topY - .25, 0); crown.castShadow = true; g.add(crown);
-  const frondMat = new THREE.MeshStandardMaterial({ map: makeFrondTex(), transparent: true,
-    alphaTest: .48, side: THREE.DoubleSide, roughness: .95 });
-  const frondGeo = new THREE.PlaneGeometry(1.45, 7.2, 1, 10);
-  {
-    const p = frondGeo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i), t = (y + 3.6) / 7.2;
-      p.setZ(i, -Math.pow(t, 2) * 2.7);
-    }
-    frondGeo.computeVertexNormals();
-    frondGeo.translate(0, 3.6, 0);
-  }
-  for (let layer = 0; layer < 3; layer++) {
-    const n = 13 - layer * 3, tilt = .5 + layer * .38;
-    for (let i = 0; i < n; i++) {
-      const holder = new THREE.Group();
-      holder.position.set(px, topY - layer * .28, 0);
-      holder.rotation.y = i / n * Math.PI * 2 + layer * .45;
-      const f = new THREE.Mesh(frondGeo, frondMat);
-      f.rotation.x = -tilt - Math.random() * .14;
-      f.scale.setScalar(.92 + Math.random() * .22);
-      f.castShadow = true; holder.add(f); g.add(holder);
-    }
-  }
-  [-1, 1].forEach(sd => {
-    const bunch = new THREE.Group(); bunch.position.set(px + sd * .55, topY - .8, sd * .3); g.add(bunch);
-    cyl(.035, .035, .7, M(0xc98a2e), 0, -.3, 0, bunch, 5);
-    for (let i = 0; i < 26; i++) {
-      const d = new THREE.Mesh(new THREE.SphereGeometry(.13, 7, 6), M(i % 3 ? 0xd98e2e : 0xb96a1e));
-      const a = Math.random() * 6.28, rr = .12 + Math.random() * .3, yy = -.55 - Math.random() * .85;
-      d.scale.y = 1.5;
-      d.position.set(Math.cos(a) * rr, yy, Math.sin(a) * rr); bunch.add(d);
-    }
-  });
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.random()*6.28;parent.add(g);
+  cyl(1.15,.95,.8,M(0xb98a4e),0,.4,0,g,12);
+  loadModel("date-palm-tree.glb",proto=>{const t=cloneModel(proto,10.5*s);t.position.y=.55;g.add(t);});
   return g;
 }
 [-19, 19].forEach(x => { for (let z = -72; z <= 0; z += 18) palm(x, z + (x < 0 ? 4 : -2), gInv, .95 + Math.random() * .25); });
@@ -489,160 +463,154 @@ function camelSilhouette(scale, mat) {
   });
 }
 
-/* ---------- ساحة الجمهور: مدرجات منحنية مكشوفة كما في الصور ---------- */
+/* ---------- ساحة الجمهور: مدرجات واضحة مقروءة من الجوال ----------
+   إعادة بناء كاملة: ٧ صفوف كبيرة فقط، مقاعد حمراء مفردة كبيرة،
+   هيكل سقالات ودعامات ظاهرة، مظلة خفيفة فوق الصف الأخير فقط،
+   جمهور من نماذج واقعية CC0، ومنصة إعلامية مثبتة بسقالات وسلم. */
 {
-  const centerZ = -78;
-  [-1, 1].forEach(side => {
-    const g = new THREE.Group(); gArena.add(g);
-    const rows = 11, segs = 18;
-    /* هيكل متدرج: مصاطب خرسانية فاتحة تحمل صفوف مقاعد حمراء مفردة */
-    const seatGeo = new THREE.BoxGeometry(.66, .3, .62);
-    const seats = new THREE.InstancedMesh(seatGeo, MAT.seat, rows * 64);
-    const seatBacks = new THREE.InstancedMesh(new THREE.BoxGeometry(.66, .55, .16),
-      M(0x9c2620, .7), rows * 64);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(1,1,1);
-    let si = 0;
-    for (let r = 0; r < rows; r++) {
-      for (let sIdx = 0; sIdx < segs; sIdx++) {
-        const a = (sIdx / (segs - 1) - .5) * 1.55;
-        const rad = 20 + r * 1.7;
-        const x = side * (Math.cos(a) * rad + 5);
-        const z = centerZ + Math.sin(a) * rad * .95;
-        const step = box(4.1, .8, 1.85, M(r % 2 ? 0xe9dcC2 : 0xdfcfb0), x, .5 + r * .95, z, g);
-        step.rotation.y = -a + Math.PI / 2;
-        step.castShadow = false;
-        const nose = box(4.1, .16, .2, MAT.maroon,
-          side * (Math.cos(a) * (rad - .95) + 5), .95 + r * .95, centerZ + Math.sin(a) * (rad - .95) * .95, g);
-        nose.rotation.y = -a + Math.PI / 2;
+  const centerZ=-78;
+  const concrete=M(0xe8dcc6,.95), concreteD=M(0xcdbb98,.95);
+  const seatMat=M(0xb42318,.55), seatBackMat=M(0x8f1a12,.55);
+  const ROWS=7, ROW_D=2.35, ROW_H=1.3;
+  const seatGeo=new THREE.BoxGeometry(1.12,.22,1.0);
+  const backGeo=new THREE.BoxGeometry(1.12,1.05,.18);
+  const crowdSpots=[]; /* مواضع الجمهور الواقعي */
+  [-1,1].forEach(side=>{
+    /* ثلاث كتل: وسطى وجناحان مائلان كما في صورة المقترح */
+    [{dz:0,ang:0,w:30},{dz:-24,ang:-.42,w:22},{dz:24,ang:.42,w:22}].forEach(sec=>{
+      const g=new THREE.Group();
+      g.position.set(side*20,0,centerZ+sec.dz);
+      g.rotation.y=side<0?Math.PI-sec.ang:sec.ang; /* الواجهة نحو الساحة */
+      gArena.add(g);
+      const W=sec.w;
+      /* قاعدة وهيكل سقالات: أعمدة أمامية وخلفية وعوارض قطرية */
+      box(W,.7,ROWS*ROW_D+2.4,concreteD,0,.35,ROWS*ROW_D/2,g);
+      for(let i=0;i<=6;i++){
+        const x=-W/2+i*W/6;
+        cyl(.17,.17,ROWS*ROW_H+1.2,MAT.steel,x,(ROWS*ROW_H+1.2)/2,ROWS*ROW_D+.6,g,8);
+        cyl(.15,.15,2.6,MAT.steel,x,1.3,-.7,g,8);
+        const diag=box(.14,ROWS*ROW_H+1.6,.14,MAT.steel,x,(ROWS*ROW_H)/2,ROWS*ROW_D/2,g);
+        diag.rotation.x=.72;
       }
-      for (let k = 0; k < 64 && si < rows * 64; k++) {
-        const a = (k / 63 - .5) * 1.5;
-        const rad = 20 + r * 1.7;
-        e.set(0, -a + (side < 0 ? Math.PI / 2 : -Math.PI / 2), 0); q.setFromEuler(e);
-        v.set(side * (Math.cos(a) * rad + 5), 1.12 + r * .95, centerZ + Math.sin(a) * rad * .95);
-        m4.compose(v, q, sc); seats.setMatrixAt(si, m4);
-        const backOff = new THREE.Vector3(side * .34, .42, 0).applyQuaternion(q);
-        v.add(backOff); m4.compose(v, q, sc); seatBacks.setMatrixAt(si, m4); si++;
+      box(W,.35,.35,MAT.steel,0,ROWS*ROW_H+.9,ROWS*ROW_D+.6,g);
+      /* جدار خلفي واضح */
+      box(W,ROWS*ROW_H+2.2,.7,M(0xe2cda6,.95),0,(ROWS*ROW_H+2.2)/2,ROWS*ROW_D+1.25,g);
+      box(W,.55,.9,MAT.maroon,0,ROWS*ROW_H+2.35,ROWS*ROW_D+1.25,g);
+      /* صفوف كبيرة: مصطبة فاتحة + حافة عنابية + مقاعد حمراء مفردة كبيرة */
+      const perRow=Math.floor(W/1.45);
+      const seats=new THREE.InstancedMesh(seatGeo,seatMat,ROWS*perRow);
+      const backs=new THREE.InstancedMesh(backGeo,seatBackMat,ROWS*perRow);
+      const m4=new THREE.Matrix4(); let si=0;
+      for(let r=0;r<ROWS;r++){
+        const y=.7+r*ROW_H, z=r*ROW_D;
+        const step=box(W,ROW_H,ROW_D+.25,r%2?concrete:M(0xf0e4ca,.95),0,y-ROW_H/2+.7,z,g);
+        step.castShadow=false;
+        box(W,.2,.24,MAT.maroon,0,y+.62,z-ROW_D/2+.1,g);
+        for(let k=0;k<perRow;k++){
+          if(k%9===4) continue; /* ممرات سلالم */
+          const x=-W/2+1+k*1.45;
+          m4.identity(); m4.setPosition(x,y+.85,z+.15); seats.setMatrixAt(si,m4);
+          m4.identity(); m4.setPosition(x,y+1.35,z+.68); backs.setMatrixAt(si,m4); si++;
+          if(Math.random()<.34) crowdSpots.push({g,x,y:y+.95,z:z+.25});
+        }
+        /* درجات الممرات */
+        [-W/2+1+4*1.45,-W/2+1+13*1.45].forEach(x=>{
+          if(Math.abs(x)<W/2-1) box(1.35,.22,ROW_D,M(0xf7efdd,.95),x,y+.72,z,g);
+        });
       }
-    }
-    seats.count = si; seatBacks.count = si; g.add(seats); g.add(seatBacks);
-    /* درابزين أمامي وممرات سلالم واضحة */
-    for (let sIdx = 0; sIdx < segs; sIdx++) {
-      const a = (sIdx / (segs - 1) - .5) * 1.55, rad = 18.6;
-      const rail = box(4.1, .09, .09, MAT.steel, side * (Math.cos(a) * rad + 5), 2.1, centerZ + Math.sin(a) * rad * .95, g);
-      rail.rotation.y = -a + Math.PI / 2;
-      cyl(.05, .05, 1.15, MAT.steel, side * (Math.cos(a) * rad + 5), 1.55, centerZ + Math.sin(a) * rad * .95, g, 5);
-    }
-    [-.52, 0, .52].forEach(aa => { for (let r = 0; r < rows; r++) {
-      const rad = 20 + r * 1.7;
-      const stair = box(1.5, .3, 1.8, M(0xf3e5cb), side * (Math.cos(aa) * rad + 5), 1.02 + r * .95, centerZ + Math.sin(aa) * rad * .95, g);
-      stair.rotation.y = -aa + Math.PI / 2;
-    }});
-    /* جدار خلفي وسلالم جانبية */
-    for (let sIdx = 0; sIdx < segs; sIdx++) {
-      const a = (sIdx / (segs - 1) - .5) * 1.55, rad = 39.5;
-      const wall = box(4.2, 9.5, .8, M(0xdfc49a), side * (Math.cos(a) * rad + 5), 5.4, centerZ + Math.sin(a) * rad * .95, g);
-      wall.rotation.y = -a + Math.PI / 2;
-    }
-    /* مظلة قماشية مقوسة مجزأة فوق الصفوف العليا فقط، بحافة عنابية */
-    for (let sIdx = 0; sIdx < 7; sIdx++) {
-      const a = (sIdx / 6 - .5) * 1.45, rad = 34;
-      const panel = new THREE.Mesh(new THREE.ConeGeometry(6.3, 2.1, 4, 1),
-        M(0xfaf3e2, .95, { side: THREE.DoubleSide, flatShading: true }));
-      panel.scale.set(1.05, 1, .62);
-      panel.position.set(side * (Math.cos(a) * rad + 5), 15.1, centerZ + Math.sin(a) * rad * .95);
-      panel.rotation.y = -a + (side < 0 ? Math.PI : 0) + Math.PI / 4;
-      panel.castShadow = true; g.add(panel);
-      const mast = cyl(.09, .09, 3.4, MAT.steel, side * (Math.cos(a) * rad + 5), 17.6, centerZ + Math.sin(a) * rad * .95, g, 6);
-      const trim = box(11.5, .5, .18, MAT.maroon,
-        side * (Math.cos(a) * (rad - 4.8) + 5), 13.6, centerZ + Math.sin(a) * (rad - 4.8) * .95, g);
-      trim.rotation.y = -a + Math.PI / 2;
-    }
-    for (let sIdx = 0; sIdx < 8; sIdx++) {
-      const a = (sIdx / 7 - .5) * 1.55, rad = 39;
-      cyl(.17, .17, 15.5, MAT.steel, side * (Math.cos(a) * rad + 5), 7.7, centerZ + Math.sin(a) * rad * .95, g, 6);
-    }
-    /* جمهور كثيف */
-    const crowdGeo = new THREE.CapsuleGeometry(.31, .62, 4, 9);
-    const crowd = new THREE.InstancedMesh(crowdGeo, M(0xffffff, .95), 650);
-    const col = new THREE.Color();
-    const palette = [0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xf3e5cb, 0xe8e2d4, 0x7a1e1e];
-    let ci = 0;
-    for (let r = 0; r < rows && ci < 650; r++) for (let k = 0; k < 72 && ci < 650; k++) {
-      if (Math.random() < .52) continue;
-      const a = (Math.random() - .5) * 1.48, rad = 20 + r * 1.7;
-      m4.identity(); m4.setPosition(side * (Math.cos(a) * rad + 5), 1.82 + r * .95, centerZ + Math.sin(a) * rad * .95);
-      crowd.setMatrixAt(ci, m4);
-      crowd.setColorAt(ci, col.setHex(palette[Math.floor(Math.random() * palette.length)]));
-      ci++;
-    }
-    crowd.count = ci; g.add(crowd);
-    const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.27, 10, 8), M(0xffffff, .92), ci);
-    const shemPalette = [0xc23a30, 0xc23a30, 0xfbf7ee, 0xfbf7ee, 0xc98d5e];
-    const mm = new THREE.Matrix4(), pp = new THREE.Vector3(), qq = new THREE.Quaternion(), ss = new THREE.Vector3(1, 1.15, 1);
-    for (let i2 = 0; i2 < ci; i2++) {
-      crowd.getMatrixAt(i2, mm); pp.setFromMatrixPosition(mm); pp.y += .78;
-      mm.compose(pp, qq, ss); heads.setMatrixAt(i2, mm);
-      heads.setColorAt(i2, col.setHex(shemPalette[Math.floor(Math.random() * shemPalette.length)]));
-    }
-    g.add(heads);
-    const drapes = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(.29, .42, .58, 9, 1, true), M(0xffffff, .92, { side: THREE.DoubleSide }), ci);
-    for (let i2 = 0; i2 < ci; i2++) {
-      crowd.getMatrixAt(i2, mm); pp.setFromMatrixPosition(mm); pp.y += .52;
-      mm.compose(pp, qq, new THREE.Vector3(1, 1, 1)); drapes.setMatrixAt(i2, mm);
-      heads.getColorAt(i2, col); drapes.setColorAt(i2, col);
-    }
-    g.add(drapes);
-  });
-  /* منصة البعد الإعلامي وسط المدرج الشرقي */
-  {
-    const g = new THREE.Group(); g.position.set(25.5, 9.4, centerZ); g.rotation.y = -Math.PI / 2; gArena.add(g);
-    box(14.5, .8, 7, MAT.woodD, 0, 0, 0, g);
-    box(14.5, .35, 7.2, MAT.gold, 0, -.45, 0, g);
-    box(14.5, 3.1, .5, MAT.maroon, 0, 1.85, -3.2, g);
-    /* مظلة قماشية فوق المنصة بأعمدة */
-    const mCanopy = new THREE.Mesh(new THREE.ConeGeometry(8.6, 2.2, 4, 1),
-      M(0xfaf3e2, .95, { side: THREE.DoubleSide, flatShading: true }));
-    mCanopy.scale.set(1.12, 1, .55); mCanopy.position.set(0, 6.4, -.4);
-    mCanopy.rotation.y = Math.PI / 4; mCanopy.castShadow = true; g.add(mCanopy);
-    [-6.6, 6.6].forEach(px => [-3, 2.6].forEach(pz => cyl(.09, .09, 6, MAT.steel, px, 3, pz, g, 6)));
-    /* درابزين أمامي وطاولة إعلاميين وشاشات */
-    box(14.2, .09, .09, MAT.steel, 0, 1.75, 3.35, g);
-    for (let px = -6.8; px <= 6.8; px += 1.7) cyl(.045, .045, 1.35, MAT.steel, px, 1.05, 3.35, g, 5);
-    box(12.5, .18, 1.1, MAT.wood, 0, 1.25, 2.55, g);
-    [-4.5, -1.5, 1.5, 4.5].forEach(px => {
-      box(1.5, .95, .1, M(0x22303e, .3, { emissive: 0x2a5a7a, emissiveIntensity: .8 }), px, 1.95, 2.75, g);
+      seats.count=si; backs.count=si; seats.castShadow=true; g.add(seats); g.add(backs);
+      /* درابزين أمامي واضح */
+      box(W,.12,.12,MAT.steel,0,2.5,-1.15,g); box(W,.1,.1,MAT.steel,0,1.85,-1.15,g);
+      for(let i=0;i<=10;i++) cyl(.06,.06,1.9,MAT.steel,-W/2+i*W/10,1.6,-1.15,g,6);
+      /* مظلة قماشية خفيفة فوق الصف الأخير فقط، لا تحجب المقاعد */
+      const canopy=new THREE.Mesh(new THREE.BoxGeometry(W, .16, 4.6),
+        M(0xfaf3e2,.95,{side:THREE.DoubleSide}));
+      canopy.position.set(0,ROWS*ROW_H+4.1,ROWS*ROW_D-.6);
+      canopy.rotation.x=.16; canopy.castShadow=true; g.add(canopy);
+      box(W,.5,.16,MAT.maroon,0,ROWS*ROW_H+3.75,ROWS*ROW_D-2.85,g);
+      for(let i=0;i<=6;i++) cyl(.11,.11,3.4,MAT.steel,-W/2+i*W/6,ROWS*ROW_H+2.6,ROWS*ROW_D+.5,g,7);
     });
-    const c = document.createElement("canvas"); c.width = 1024; c.height = 192;
-    const g2 = c.getContext("2d"); g2.fillStyle = "#7a1e1e"; g2.fillRect(0,0,1024,192);
-    g2.fillStyle = "#fdf3e3"; g2.textAlign = "center"; g2.font = "900 96px Tajawal, sans-serif";
-    g2.fillText("منصة البعد الإعلامي", 512, 128);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 2.5), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }));
-    sign.position.set(0, 1.85, -2.92); g.add(sign); /* اللوحة تواجه الساحة */
-    for (let i = 0; i < 4; i++) { /* كاميرات بث على حوامل ثلاثية */
-      const cx = -4.5 + i * 3;
-      for (let leg = 0; leg < 3; leg++) {
-        const a = leg / 3 * Math.PI * 2;
-        const l = cyl(.045, .045, 2.1, MAT.dark, cx + Math.cos(a) * .42, 1.05, 1.15 + Math.sin(a) * .42, g, 5);
-        l.rotation.z = Math.cos(a) * .42; l.rotation.x = -Math.sin(a) * .42;
-      }
-      box(.8, .62, 1.5, MAT.dark, cx, 2.35, 1.15, g);              /* جسم الكاميرا */
-      box(.55, .4, .5, M(0x2c3844), cx, 2.85, .72, g);             /* منظار */
-      cyl(.24, .3, .85, MAT.dark, cx, 2.35, 2.25, g, 12).rotation.x = Math.PI / 2; /* عدسة */
-      cyl(.19, .19, .06, M(0x7ac4e8, .15, { metalness: .4, emissive: 0x1a4a6a, emissiveIntensity: .8 }), cx, 2.35, 2.7, g, 12).rotation.x = Math.PI / 2;
-      const tally = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6),
-        M(0xff2a2a, .3, { emissive: 0xff0000, emissiveIntensity: 2.4 }));
-      tally.position.set(cx, 2.78, 1.85); g.add(tally);           /* ضوء التسجيل */
-      box(.7, .12, .12, MAT.dark, cx + .55, 2.15, .7, g);          /* مقبض تحكم */
-    }
+  });
+  /* جمهور واقعي: رجال بثوب وشيخ بمشلح وامرأة بعباية (CC0)،
+     أجسامهم خلف مساند المقاعد فتظهر جذوعهم ورؤوسهم كجالسين */
+  const crowdFiles=["arab-man-in-thobe.glb","arab-man-in-thobe.glb","arab-sheikh-in-bisht.glb","arab-woman-in-abaya.glb"];
+  crowdSpots.filter((_,i)=>i%2===0).slice(0,80).forEach((sp,i)=>{
+    loadModel(crowdFiles[i%4],proto=>{
+      const p=cloneModel(proto,3.1);
+      p.position.set(sp.x,sp.y-.15,sp.z+.3);
+      p.rotation.y=Math.PI+(Math.random()-.5)*.35;
+      sp.g.add(p);
+    });
+  });
+  /* منصة البعد الإعلامي: مدمجة في المدرج الشرقي ومثبتة بسقالات وسلم */
+  {
+    const g=new THREE.Group(); g.position.set(16.5,0,centerZ); g.rotation.y=-Math.PI/2; gArena.add(g);
+    const deckY=7.8;
+    /* سقالات تصل المنصة بالأرض: ٨ أعمدة وعوارض قطرية وقواعد */
+    [-6.5,-2.2,2.2,6.5].forEach(px=>[-2.6,2.6].forEach(pz=>{
+      cyl(.19,.19,deckY,MAT.steel,px,deckY/2,pz,g,9);
+      cyl(.55,.65,.35,concreteD,px,.18,pz,g,10);
+    }));
+    [-6.5,0,6.5].forEach(px=>{
+      const d1=box(.15,deckY+.8,.15,MAT.steel,px,deckY/2,0,g); d1.rotation.x=.62;
+      const d2=box(.15,deckY+.8,.15,MAT.steel,px,deckY/2,0,g); d2.rotation.x=-.62;
+    });
+    box(14.6,.4,.4,MAT.steel,0,deckY-.5,2.6,g); box(14.6,.4,.4,MAT.steel,0,deckY-.5,-2.6,g);
+    box(14.6,.3,.3,MAT.steel,0,3.1,2.6,g); box(14.6,.3,.3,MAT.steel,0,3.1,-2.6,g);
+    /* أرضية المنصة وإطارها */
+    box(15,.55,6.6,MAT.woodD,0,deckY,0,g);
+    box(15.3,.3,6.9,MAT.gold,0,deckY-.4,0,g);
+    /* سلم وصول جانبي بدرجات ودرابزين */
+    for(let i=0;i<9;i++) box(2.2,.22,.85,MAT.steel,8.6,deckY-.7-i*.72,2.4-i*.62,g);
+    const srail=box(.1,.1,7.6,MAT.steel,9.65,deckY-2.4,-.1,g); srail.rotation.x=.86;
+    const srail2=box(.1,.1,7.6,MAT.steel,7.55,deckY-2.4,-.1,g); srail2.rotation.x=.86;
+    /* جدار خلفي ومظلة خفيفة بأعمدة */
+    box(15,3.4,.5,MAT.maroon,0,deckY+1.95,-3.05,g);
+    const canopy=new THREE.Mesh(new THREE.BoxGeometry(15.6,.16,7.4),
+      M(0xfaf3e2,.95,{side:THREE.DoubleSide}));
+    canopy.position.set(0,deckY+5.6,-.2); canopy.rotation.x=.1; canopy.castShadow=true; g.add(canopy);
+    [-7,7].forEach(px=>[-3,2.8].forEach(pz=>cyl(.11,.11,5.4,MAT.steel,px,deckY+2.7,pz,g,7)));
+    /* درابزين أمامي وطاولة وشاشات */
+    box(14.8,.11,.11,MAT.steel,0,deckY+1.85,3.2,g);
+    for(let px=-7;px<=7;px+=1.75) cyl(.055,.055,1.55,MAT.steel,px,deckY+1.05,3.2,g,6);
+    box(12.5,.2,1.15,MAT.wood,0,deckY+1.15,2.35,g);
+    [-4.5,-1.5,1.5,4.5].forEach(px=>{
+      box(1.6,1.0,.1,M(0x22303e,.3,{emissive:0x2a5a7a,emissiveIntensity:.9}),px,deckY+1.85,2.6,g);
+    });
+    /* لوحة مقروءة تواجه الساحة */
+    const c=document.createElement("canvas");c.width=1400;c.height=260;
+    const g2=c.getContext("2d");g2.fillStyle="#7a1e1e";g2.fillRect(0,0,1400,260);
+    g2.strokeStyle="#e3b959";g2.lineWidth=10;g2.strokeRect(14,14,1372,232);
+    g2.fillStyle="#fdf3e3";g2.textAlign="center";g2.font="900 128px Tajawal, sans-serif";
+    g2.fillText("منصة البعد الإعلامي",700,172);
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(13.6,2.53),
+      new THREE.MeshStandardMaterial({map:tex,roughness:.75}));
+    sign.position.set(0,deckY-1.75,3.36);g.add(sign);
+    box(14,2.8,.25,MAT.maroon,0,deckY-1.75,3.2,g);
+    /* كاميرات بث واقعية على حوامل واقعية + مصورون واقعيون خلفها */
+    [-4.8,-1.6,1.6,4.8].forEach((cx,i)=>{
+      loadModel("camera-tripod.glb",proto=>{
+        const t=cloneModel(proto,2.5);t.position.set(cx,deckY+.28,1.15);t.rotation.y=Math.PI;g.add(t);
+      });
+      loadModel("professional-video-camera.glb",proto=>{
+        const cam=cloneModel(proto,1.55);cam.position.set(cx,deckY+2.55,1.15);
+        cam.rotation.y=Math.PI;g.add(cam);
+      });
+      loadModel(i===1?"arab-sheikh-in-bisht.glb":"arab-man-in-thobe.glb",proto=>{
+        const p=cloneModel(proto,2.7);p.position.set(cx,deckY+.28,-.55);p.rotation.y=0;g.add(p);
+      });
+    });
+    [-6.2,6.2].forEach((cx,i)=>{ /* إعلاميان عند الطاولة */
+      loadModel(i?"arab-woman-in-abaya.glb":"arab-man-in-thobe.glb",proto=>{
+        const p=cloneModel(proto,2.65);p.position.set(cx,deckY+.28,1.7);p.rotation.y=0;g.add(p);
+      });
+    });
   }
-  const arenaFloor = box(30, .34, 38, MAT.track, 0, .17, centerZ, gArena);
-  arenaFloor.castShadow = false;
-  /* سياج الساحة */
-  [-15.5, 15.5].forEach(x => { for (let z = centerZ - 18; z <= centerZ + 18; z += 3.6)
-    cyl(.08, .1, 1.1, MAT.woodD, x, .55, z, gArena, 6); });
+  const arenaFloor=box(32,.34,64,MAT.track,0,.17,centerZ,gArena);
+  arenaFloor.castShadow=false;
+  [-16,16].forEach(x=>{for(let z=centerZ-30;z<=centerZ+30;z+=4)
+    cyl(.08,.1,1.1,MAT.woodD,x,.55,z,gArena,6);});
 }
 
 /* ---------- أشخاص بثياب وشمغ وعقل ---------- */
@@ -781,19 +749,6 @@ for (let i = 0; i < 30; i++) {
       bisht: i === 3 || i === 17 });
 }
 person(-13, -64, gArena, { bisht: true }); person(13.5, -70, gArena);
-/* مصورون/إعلاميون واقفون خلف كاميرات منصة البعد الإعلامي (المنصة عند x=30,z=-78) */
-[-82.5, -79.5, -76.5, -73.5].forEach((wz, i) => {
-  const cam = person(25.6, wz, gArena, { rot: -Math.PI / 2, scale: .96, bisht: i === 1 });
-  cam.position.y = 9.8;
-  cam.userData.parts.arms[0].sh.rotation.x = -1.05;
-  cam.userData.parts.arms[1].sh.rotation.x = -1.05;
-  cam.userData.parts.arms[0].el.rotation.x = -.35;
-  cam.userData.parts.arms[1].el.rotation.x = -.35;
-});
-[-81, -75].forEach(wz => { /* إعلاميون جالسون/واقفون عند الطاولة */
-  const rep2 = person(24.7, wz, gArena, { rot: -Math.PI / 2, scale: .92 });
-  rep2.position.y = 9.8;
-});
 person(-12, -90, gArena); person(12.5, -92, gArena, { bisht: true });
 
 /* ---------- الإبل ---------- */
@@ -970,6 +925,7 @@ function saddleBlanket(color) {
     });
   }, undefined, err => console.error("CAMEL LOAD", err));
 }
+window.__loadQueuedModels();
 const leader = person(0, 0, gTrack, { stick: true });
 
 /* سلاسل إضاءة فوق الاستثمارية */
