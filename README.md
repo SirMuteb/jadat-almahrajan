@@ -10,3 +10,4 @@
 
 
 نموذج الجمل ثلاثي الأبعاد: Dromedary Camel من Mint (https://mint.gg/free-3d-models/dromedary-camel) برخصة CC0 1.0، مضغوط بـgltf-transform.
+حركة أرجل الجمال ورقابها وذيولها بشيذر رؤوس على نفس نموذج Mint CC0؛ البوابة بعد ساحة الجمهور في نهاية المحور.
