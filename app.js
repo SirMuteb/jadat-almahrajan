@@ -29,7 +29,7 @@ document.querySelectorAll("[data-count]").forEach(el => cio.observe(el));
 const ZONES = {
   overview: ["المشهد العام للجادة", "تصور متكامل يوضح الجادة بطولها، وساحة الجمهور بمدرجاتها المؤقتة، والبوابة الرئيسية للمهرجان. اختر منطقة لاستكشافها عن قرب.", [105, 70, 145], [0, 0, -24]],
   gate: ["البوابة الرئيسية لجادة المهرجان", "مدخل رئيسي يستقبل الزوار ويعلن هوية الجادة، بتصميم مستوحى من الطابع النجدي بشرفات مثلثة وزخارف تراثية، وهو منشأة مؤقتة قابلة للفك والتركيب وإعادة الاستخدام في المواسم اللاحقة، وترتبط مباشرة بساحة الجمهور.", [30, 16, -76], [0, 10, -124]],
-  arena: ["ساحة الجمهور (المدرجات)", "مدرجات مؤقتة منحنية بمظلات قماشية تستوعب أعداداً كبيرة لمتابعة المسيرات والفعاليات، وفيها مدرج مستقل لمنصة البعد الإعلامي والوفود والسياح. تستضيف أيضاً المزادات والاحتفالات والبرامج التراثية.", [66, 40, -26], [0, 4, -80]],
+  arena: ["ساحة الجمهور (المدرجات)", "مدرجات مؤقتة منحنية بمظلات قماشية تستوعب أعداداً كبيرة لمتابعة المسيرات والفعاليات، وفيها مدرج مستقل لمنصة البعد الإعلامي والوفود والسياح. تستضيف أيضاً المزادات والاحتفالات والبرامج التراثية.", [-58, 33, -28], [4, 5, -80]],
   investment: ["الجادة الاستثمارية (500 متر)", "مسار للمسيرات يتكامل مع مواقع تجارية وخدمات ضيافة ومطاعم ومقاهٍ: أكشاك ومحلات بأسقف قماشية وجلسات خارجية وأحواض نخل على جانبي النصف الثاني من الجادة، لخدمة زوار المهرجان طوال اليوم.", [40, 17, 6], [0, 3, -34]],
   festive: ["الجادة الاحتفالية (500 متر)", "مسار مخصص للمسيرات والاحتفاء بالمنقيات، دون أنشطة تجارية: أعلام المملكة وأعلام نادي الإبل على الجانبين، وممرات مشاة آمنة خلف سياج قصير، ومشهد احتفالي يليق بالموروث.", [38, 15, 92], [0, 3, 52]],
   track: ["مسار الإبل (المسار المركزي)", "مسار مخصص حصرياً لمسير المنقيات ومرافقيها أثناء العرض، محاط بفواصل آمنة، ويعمل دون تدخل الجمهور أو المشاة أو المركبات، متصلاً بطول 1,000 متر عبر القسمين دون انقطاع.", [17, 7, 34], [0, 3, 6]],
@@ -141,21 +141,22 @@ function zone(name) { const g = new THREE.Group(); g.userData.zone = name; scene
   const ground = new THREE.Mesh(new THREE.CircleGeometry(430, 48), MAT.sand);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const duneMat = M(0xe9c48c); duneMat.map = MAT.sand.map;
-  [[-280, -300, 190, 24], [260, -330, 220, 28], [-340, 60, 210, 22], [350, 120, 230, 26],
-   [-230, 330, 240, 27], [260, 350, 250, 30], [0, -420, 320, 32]].forEach(([x, z, r, h]) => {
+  /* كثبان بعيدة فقط: حافتها لا تقترب من أي عنصر (الساحة/البوابة/المحلات) */
+  [[-430, -360, 200, 26], [420, -390, 220, 30], [-470, 40, 210, 24], [480, 120, 230, 28],
+   [-360, 430, 240, 28], [380, 450, 250, 32], [0, -560, 300, 34], [-120, 560, 300, 30]].forEach(([x, z, r, h]) => {
     const d = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), duneMat);
-    d.scale.y = h / r; d.position.set(x, 0, z); d.receiveShadow = true; scene.add(d);
+    d.scale.y = h / r; d.position.set(x, -1.5, z); d.receiveShadow = true; scene.add(d);
   });
-  for (let i = 0; i < 90; i++) { /* صخور وشجيرات صحراوية */
-    const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 190;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r * .8;
-    if (Math.abs(x) < 46 && z > -140 && z < 130) continue;
-    if (Math.random() < .5) {
-      const s = new THREE.Mesh(new THREE.DodecahedronGeometry(.5 + Math.random() * 1.1), M(0xa98a68));
-      s.position.set(x, .4, z); s.castShadow = true; scene.add(s);
+  for (let i = 0; i < 70; i++) { /* صخور وشجيرات بعيدة عن المحور والمنشآت تماماً */
+    const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 200;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r * .85;
+    if (Math.abs(x) < 85 && z > -190 && z < 170) continue;
+    if (Math.random() < .45) {
+      const s2 = new THREE.Mesh(new THREE.DodecahedronGeometry(.4 + Math.random() * .8), M(0xa98a68));
+      s2.position.set(x, .3, z); s2.castShadow = true; scene.add(s2);
     } else {
-      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.7 + Math.random() * .8, 0), M(0x7a7a3e));
-      b.scale.y = .6; b.position.set(x, .5, z); b.castShadow = true; scene.add(b);
+      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.6 + Math.random() * .7, 0), M(0x7a7a3e));
+      b.scale.y = .55; b.position.set(x, .4, z); b.castShadow = true; scene.add(b);
     }
   }
 }
@@ -197,19 +198,15 @@ const flags = [];
 function flagTexture(kind) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 170;
   const g = c.getContext("2d");
-  if (kind === "sa") {
-    g.fillStyle = "#17693a"; g.fillRect(0, 0, 256, 170);
-    g.fillStyle = "#fff"; g.font = "bold 44px serif"; g.textAlign = "center";
-    g.fillText("لا إله إلا الله", 128, 78);
-    g.fillRect(48, 112, 160, 7); g.beginPath();
-    g.moveTo(208, 108); g.lineTo(228, 115); g.lineTo(208, 122); g.fill();
-  } else if (kind === "club") {
+  if (kind === "club") {
     g.fillStyle = "#fdfaf2"; g.fillRect(0, 0, 256, 170);
     g.strokeStyle = "#c9962e"; g.lineWidth = 5; g.strokeRect(8, 8, 240, 154);
     g.fillStyle = "#7a1e1e"; g.font = "bold 40px sans-serif"; g.textAlign = "center";
     g.fillText("نادي الإبل", 128, 82);
     g.fillStyle = "#c9962e"; g.font = "bold 24px sans-serif";
     g.fillText("CAMEL CLUB", 128, 122);
+    g.strokeStyle = "#7a1e1e"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(58, 146); g.quadraticCurveTo(128, 132, 198, 146); g.stroke();
   } else { /* راية عنابية برسم جمل */
     g.fillStyle = "#7a1e1e"; g.fillRect(0, 0, 170, 256);
     g.strokeStyle = "#e3b959"; g.lineWidth = 5; g.strokeRect(8, 8, 154, 240);
@@ -224,22 +221,41 @@ function flagTexture(kind) {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const TEX = { sa: flagTexture("sa"), club: flagTexture("club"), banner: flagTexture("banner") };
+const TEX = { club: flagTexture("club"), banner: flagTexture("banner") };
+/* علم المملكة الرسمي: ملف Flag of Saudi Arabia.svg من Wikimedia Commons (ملك عام)،
+   بنسبة رسمية 3:2، شهادة بخط الثلث وسيف أسفلها */
+TEX.sa = new THREE.TextureLoader().load("assets/saudi-flag.png");
+TEX.sa.colorSpace = THREE.SRGBColorSpace; TEX.sa.anisotropy = 8;
 function makeFlag(kind, w, h) {
-  const geo = new THREE.PlaneGeometry(w, h, 14, 8);
-  const mat = new THREE.MeshStandardMaterial({ map: TEX[kind], side: THREE.DoubleSide, roughness: .85 });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
-  mesh.userData.base = geo.attributes.position.array.slice();
-  mesh.userData.w = w; mesh.userData.phase = Math.random() * 6.28;
-  flags.push(mesh); return mesh;
+  /* وجهان منفصلان متعاكسان: الشعار يُقرأ صحيحاً من الأمام والخلف، لا معكوساً */
+  const grp = new THREE.Group();
+  [0, Math.PI].forEach((ry, i) => {
+    const geo = new THREE.PlaneGeometry(w, h, 16, 9);
+    let tex = TEX[kind];
+    if (i && kind !== "club") { /* وجه خلفي مطابق للأمامي: اتجاه السيف نحو الطرف الحر */
+      if (!TEX[kind + "Back"]) {
+        const bt = TEX[kind].clone(); bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -1;
+        bt.needsUpdate = true; TEX[kind + "Back"] = bt;
+      }
+      tex = TEX[kind + "Back"];
+    }
+    const mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.FrontSide, roughness: .85 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.y = ry;
+    mesh.position.z = i ? -0.035 : 0.035;
+    mesh.castShadow = true;
+    mesh.userData.base = geo.attributes.position.array.slice();
+    mesh.userData.w = w; mesh.userData.phase = grp.userData.phase ?? (grp.userData.phase = Math.random() * 6.28);
+    flags.push(mesh); grp.add(mesh);
+  });
+  return grp;
 }
-function flagPole(x, z, kind, parent, tall = 13) {
+function flagPole(x, z, kind, parent, tall = 13, fscale = 1) {
   cyl(.09, .13, tall, MAT.steel, x, tall / 2, z, parent, 8);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), MAT.gold);
   ball.position.set(x, tall + .2, z); parent.add(ball);
-  const f = makeFlag(kind, 4.6, 3);
-  f.position.set(x + (x < 0 ? 2.35 : -2.35), tall - 1.7, z);
+  const f = makeFlag(kind, 4.8 * fscale, 3.2 * fscale); /* نسبة رسمية 3:2 */
+  f.position.set(x + (x < 0 ? 2.45 : -2.45) * fscale, tall - 1.8 * fscale, z);
   if (x > 0) f.rotation.y = Math.PI;
   parent.add(f);
 }
@@ -266,12 +282,12 @@ function makeFrondTex() {
   g.clearRect(0, 0, 256, 512);
   g.strokeStyle = "#5a6b2a"; g.lineWidth = 7;
   g.beginPath(); g.moveTo(128, 512); g.quadraticCurveTo(128, 256, 128, 6); g.stroke();
-  for (let i = 0; i < 46; i++) {
-    const t = i / 46, y = 500 - t * 478, len = 118 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 8;
+  for (let i = 0; i < 64; i++) {
+    const t = i / 64, y = 500 - t * 478, len = 112 * Math.sin(Math.PI * Math.min(1, t * 1.12)) + 6;
     const droop = 34 + t * 26;
     [-1, 1].forEach(sd => {
-      g.strokeStyle = i % 3 ? "#3d7a35" : "#55853c";
-      g.lineWidth = 5.5 - t * 2.5;
+      g.strokeStyle = i % 3 ? "#2e6330" : "#477a38";
+      g.lineWidth = 4.2 - t * 1.8;
       g.beginPath(); g.moveTo(128, y);
       g.quadraticCurveTo(128 + sd * len * .6, y - 16, 128 + sd * len, y + droop);
       g.stroke();
@@ -302,19 +318,19 @@ function palm(x, z, parent, s = 1) {
   const crown = new THREE.Mesh(new THREE.SphereGeometry(.62, 10, 8), M(0x6b7a35));
   crown.scale.y = .75; crown.position.set(px, topY - .25, 0); crown.castShadow = true; g.add(crown);
   const frondMat = new THREE.MeshStandardMaterial({ map: makeFrondTex(), transparent: true,
-    alphaTest: .32, side: THREE.DoubleSide, roughness: .95 });
-  const frondGeo = new THREE.PlaneGeometry(2.6, 6.4, 1, 8);
+    alphaTest: .48, side: THREE.DoubleSide, roughness: .95 });
+  const frondGeo = new THREE.PlaneGeometry(1.45, 7.2, 1, 10);
   {
     const p = frondGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i), t = (y + 3.2) / 6.4;
-      p.setZ(i, -Math.pow(t, 2) * 1.9);
+      const y = p.getY(i), t = (y + 3.6) / 7.2;
+      p.setZ(i, -Math.pow(t, 2) * 2.7);
     }
     frondGeo.computeVertexNormals();
-    frondGeo.translate(0, 3.2, 0);
+    frondGeo.translate(0, 3.6, 0);
   }
   for (let layer = 0; layer < 3; layer++) {
-    const n = 9 - layer * 2, tilt = .62 + layer * .34;
+    const n = 13 - layer * 3, tilt = .5 + layer * .38;
     for (let i = 0; i < n; i++) {
       const holder = new THREE.Group();
       holder.position.set(px, topY - layer * .28, 0);
@@ -339,17 +355,17 @@ function palm(x, z, parent, s = 1) {
 }
 [-19, 19].forEach(x => { for (let z = -72; z <= 0; z += 18) palm(x, z + (x < 0 ? 4 : -2), gInv, .95 + Math.random() * .25); });
 palm(-25, -116, gGate, 1.15); palm(25, -116, gGate, 1.1);
-palm(-30, 96, gFest, 1); palm(31, 88, gFest, .9);
+palm(-27, 100, gFest, .95); palm(27, 104, gFest, .9);
 
 /* ---------- محلات النصف الاستثماري ---------- */
 function shop(x, z, side, i) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
   gInv.add(g);
-  const wallMat = [M(0xe8d3ac), M(0xdfc49a), M(0xeed9b8)][i % 3];
+  const wallMat = [M(0xc99a5e), M(0xbd8a4e), M(0xd2a468)][i % 3]; /* أكشاك خشبية كما في الصورة */
   box(9, 4.6, 6, wallMat, 0, 2.3, 0, g);                       /* جسم المحل */
   box(9.4, .5, 6.4, MAT.wood, 0, 4.85, 0, g);                  /* إفريز */
-  const roofMat = M(0xe9d3a3, .95, { side: THREE.DoubleSide });
-  [-1, 1].forEach(rs => { const rp = box(10.6, .18, 4.6, roofMat, 0, 6.15, rs * 1.85, g); rp.rotation.x = rs * .42; });
+  const roofMat = M(0xf3e3c0, .95, { side: THREE.DoubleSide });
+  [-1, 1].forEach(rs => { const rp = box(10.2, .16, 4.1, roofMat, 0, 6.05, rs * 1.65, g); rp.rotation.x = rs * .46; });
   box(10.7, .3, .5, MAT.maroon, 0, 7.05, 0, g);
   const awn = box(9.2, .14, 3.4, i % 2 ? MAT.maroon : M(0xe9d3a3), 0, 3.95, 4.6, g); awn.rotation.x = .38;
   [-4.4, 4.4].forEach(px => cyl(.13, .13, 5.6, MAT.woodD, px, 2.8, 3.6, g, 7));
@@ -357,11 +373,29 @@ function shop(x, z, side, i) {
   const glow = box(7.2, 2.7, .1, M(0xffd9a0, .5, { emissive: 0xffa64d, emissiveIntensity: .85 }), 0, 1.85, 3.12, g);
   glow.castShadow = false;
   [-2.6, 0, 2.6].forEach(px => box(.22, 3.1, .24, MAT.woodD, px, 1.85, 3.18, g));
-  box(5.6, .9, .3, i % 2 ? MAT.maroon : MAT.green, 0, 4.05, 3.2, g); /* لوحة */
+  { /* لوحة محل باسم مكتوب */
+    const names = ["مقهى الجادة", "مطعم المهرجان", "ضيافة تراثية", "مشروبات ساخنة", "مأكولات شعبية", "حلويات وتمور"];
+    const c = document.createElement("canvas"); c.width = 512; c.height = 96;
+    const g2 = c.getContext("2d");
+    g2.fillStyle = i % 2 ? "#7a1e1e" : "#5c3418"; g2.fillRect(0, 0, 512, 96);
+    g2.strokeStyle = "#e3b959"; g2.lineWidth = 4; g2.strokeRect(6, 6, 500, 84);
+    g2.fillStyle = "#fdf3e3"; g2.textAlign = "center"; g2.font = "900 52px Tajawal, sans-serif";
+    g2.fillText(names[i % names.length], 256, 66);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.05, .22),
+      [MAT.woodD, MAT.woodD, MAT.woodD, MAT.woodD,
+       new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }), MAT.woodD]);
+    sign.position.set(0, 4.1, 3.25); sign.castShadow = true; g.add(sign);
+  }
+  [-3.4, 3.4].forEach(px => { /* فوانيس واجهة دافئة */
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.22, 9, 7),
+      M(0xffe2a8, .3, { emissive: 0xffa64d, emissiveIntensity: 2 }));
+    lamp.position.set(px, 3.3, 3.45); g.add(lamp);
+  });
   /* جلسة خارجية: طاولات وكراسٍ ومظلة */
   [-2.8, 2.8].forEach(px => {
     cyl(.09, .09, 2.6, MAT.woodD, px, 1.3, 6.4, g, 6);
-    const umb = new THREE.Mesh(new THREE.ConeGeometry(2.3, .8, 9), MAT.cream);
+    const umb = new THREE.Mesh(new THREE.ConeGeometry(2.6, .95, 12), MAT.cream);
     umb.position.set(px, 2.9, 6.4); umb.castShadow = true; g.add(umb);
     cyl(.95, .95, .12, MAT.white, px, 1.05, 6.4, g, 14);
     cyl(.08, .08, 1, MAT.steel, px, .5, 6.4, g, 6);
@@ -395,8 +429,21 @@ function camelSilhouette(scale, mat) {
 }
 {
   const gz = -124;
+  box(46, .8, 14, M(0xdcc49c), 0, .4, gz + 2, gGate).castShadow = false; /* قاعدة مرصوفة */
   [-13.5, 13.5].forEach(x => {
     box(11, 21, 5.5, MAT.clay, x, 10.5, gz, gGate);                    /* جناح */
+    box(11.3, 21.3, .5, M(0x6b3d1c), x, 10.5, gz + 2.65, gGate);       /* لوح واجهة بني غامق كما في الصورة */
+    box(11.3, .6, .6, MAT.gold, x, 20.9, gz + 2.7, gGate);
+    box(11.3, .6, .6, MAT.gold, x, .9, gz + 2.7, gGate);
+    [-5.2, 5.2].forEach(dx => {                                       /* أعمدة مضيئة ذهبية */
+      box(.85, 20.4, .85, M(0xffc46b, .4, { emissive: 0xff9a2e, emissiveIntensity: 1.15 }), x + dx, 10.4, gz + 2.9, gGate);
+    });
+    for (let ly = 2.4; ly < 20; ly += 2.9)                            /* نقاط إضاءة على الواجهة */
+      [-4.2, 4.2].forEach(dx => {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(.17, 8, 6),
+          M(0xffe2a8, .3, { emissive: 0xffb84d, emissiveIntensity: 2.2 }));
+        dot.position.set(x + dx, ly, gz + 3.05); gGate.add(dot);
+      });
     box(11.8, 1, 6.2, MAT.clayD, x, 21.4, gz, gGate);
     for (let i = 0; i < 5; i++) {                                    /* شرفات مثلثة نجدية */
       const tri = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.2, 4), MAT.clay);
@@ -411,11 +458,11 @@ function camelSilhouette(scale, mat) {
       gGate.add(t);
     }
     [-3, 3].forEach(dx => box(1.1, 2.2, .2, MAT.white, x + dx, 14.8, gz + 2.56, gGate));
-    const sil = camelSilhouette(1.05, MAT.gold);
-    sil.position.set(x - 2.7, 4.6, gz + 2.55); gGate.add(sil);
-    flagPole(x, gz - 1, "sa", gGate, 28);
+    const sil = camelSilhouette(1.35, M(0xe8c877, .5, { metalness: .3, emissive: 0x8a5a10, emissiveIntensity: .35 }));
+    sil.position.set(x - 3.5, 5.2, gz + 2.95); gGate.add(sil);
+    flagPole(x, gz - 1, "sa", gGate, 29, 1.45);
   });
-  box(17, 4.6, 4.4, MAT.clayD, 0, 15.2, gz, gGate);                  /* عتبة علوية */
+  box(17, 4.6, 4.4, M(0x6b3d1c), 0, 15.2, gz, gGate);                  /* عتبة علوية غامقة كما في الصورة */
   box(17.8, .8, 5, MAT.gold, 0, 17.8, gz, gGate);
   /* لوحة البوابة بنص مرسوم */
   const c = document.createElement("canvas"); c.width = 1024; c.height = 256;
@@ -428,13 +475,17 @@ function camelSilhouette(scale, mat) {
   g2.fillStyle = "#e3b959"; g2.font = "700 52px Tajawal, sans-serif";
   g2.fillText("جادة المهرجان", 512, 200);
   const signTex = new THREE.CanvasTexture(c); signTex.colorSpace = THREE.SRGBColorSpace;
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(13.2, 3.9, .3),
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(11.6, 3.6, .3),
     [MAT.clayD, MAT.clayD, MAT.clayD, MAT.clayD,
      new THREE.MeshStandardMaterial({ map: signTex, roughness: .8 }), MAT.clayD]);
   sign.position.set(0, 15.2, gz + 2.35); sign.castShadow = true; gGate.add(sign);
-  [-7.6, 7.6].forEach(x => {                                          /* أعمدة الفتحة */
+  [-7.6, 7.6].forEach(x => {                                          /* أعمدة الفتحة المضيئة */
     box(1.6, 13, 4.6, MAT.clay, x, 6.5, gz, gGate);
+    box(.7, 12.6, .7, M(0xffc46b, .4, { emissive: 0xff9a2e, emissiveIntensity: 1.2 }), x + (x < 0 ? .95 : -.95), 6.5, gz + 2.2, gGate);
     box(2, .7, 5, MAT.gold, x, 13.2, gz, gGate);
+  });
+  [-19, 19].forEach(x => {                                            /* أحواض نخيل عند البوابة */
+    cyl(1.5, 1.2, 1.1, M(0xb98a4e), x, .55, gz + 6, gGate, 10);
   });
 }
 
@@ -445,8 +496,10 @@ function camelSilhouette(scale, mat) {
     const g = new THREE.Group(); gArena.add(g);
     const rows = 11, segs = 18;
     /* هيكل متدرج: مصاطب خرسانية فاتحة تحمل صفوف مقاعد حمراء مفردة */
-    const seatGeo = new THREE.BoxGeometry(.62, .62, .55);
+    const seatGeo = new THREE.BoxGeometry(.66, .3, .62);
     const seats = new THREE.InstancedMesh(seatGeo, MAT.seat, rows * 64);
+    const seatBacks = new THREE.InstancedMesh(new THREE.BoxGeometry(.66, .55, .16),
+      M(0x9c2620, .7), rows * 64);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(1,1,1);
     let si = 0;
     for (let r = 0; r < rows; r++) {
@@ -455,55 +508,76 @@ function camelSilhouette(scale, mat) {
         const rad = 20 + r * 1.7;
         const x = side * (Math.cos(a) * rad + 5);
         const z = centerZ + Math.sin(a) * rad * .95;
-        const step = box(4.1, .8, 1.85, M(0xe3d5ba), x, .5 + r * .95, z, g);
-        step.rotation.y = -a + (side < 0 ? Math.PI : 0);
+        const step = box(4.1, .8, 1.85, M(r % 2 ? 0xe9dcC2 : 0xdfcfb0), x, .5 + r * .95, z, g);
+        step.rotation.y = -a + Math.PI / 2;
         step.castShadow = false;
+        const nose = box(4.1, .16, .2, MAT.maroon,
+          side * (Math.cos(a) * (rad - .95) + 5), .95 + r * .95, centerZ + Math.sin(a) * (rad - .95) * .95, g);
+        nose.rotation.y = -a + Math.PI / 2;
       }
       for (let k = 0; k < 64 && si < rows * 64; k++) {
         const a = (k / 63 - .5) * 1.5;
         const rad = 20 + r * 1.7;
         e.set(0, -a + (side < 0 ? Math.PI / 2 : -Math.PI / 2), 0); q.setFromEuler(e);
-        v.set(side * (Math.cos(a) * rad + 5), 1.2 + r * .95, centerZ + Math.sin(a) * rad * .95);
-        m4.compose(v, q, sc); seats.setMatrixAt(si++, m4);
+        v.set(side * (Math.cos(a) * rad + 5), 1.12 + r * .95, centerZ + Math.sin(a) * rad * .95);
+        m4.compose(v, q, sc); seats.setMatrixAt(si, m4);
+        const backOff = new THREE.Vector3(side * .34, .42, 0).applyQuaternion(q);
+        v.add(backOff); m4.compose(v, q, sc); seatBacks.setMatrixAt(si, m4); si++;
       }
     }
-    seats.count = si; g.add(seats);
+    seats.count = si; seatBacks.count = si; g.add(seats); g.add(seatBacks);
+    /* درابزين أمامي وممرات سلالم واضحة */
+    for (let sIdx = 0; sIdx < segs; sIdx++) {
+      const a = (sIdx / (segs - 1) - .5) * 1.55, rad = 18.6;
+      const rail = box(4.1, .09, .09, MAT.steel, side * (Math.cos(a) * rad + 5), 2.1, centerZ + Math.sin(a) * rad * .95, g);
+      rail.rotation.y = -a + Math.PI / 2;
+      cyl(.05, .05, 1.15, MAT.steel, side * (Math.cos(a) * rad + 5), 1.55, centerZ + Math.sin(a) * rad * .95, g, 5);
+    }
+    [-.52, 0, .52].forEach(aa => { for (let r = 0; r < rows; r++) {
+      const rad = 20 + r * 1.7;
+      const stair = box(1.5, .3, 1.8, M(0xf3e5cb), side * (Math.cos(aa) * rad + 5), 1.02 + r * .95, centerZ + Math.sin(aa) * rad * .95, g);
+      stair.rotation.y = -aa + Math.PI / 2;
+    }});
     /* جدار خلفي وسلالم جانبية */
     for (let sIdx = 0; sIdx < segs; sIdx++) {
       const a = (sIdx / (segs - 1) - .5) * 1.55, rad = 39.5;
-      const wall = box(4.2, 11, .8, M(0xcfa06a), side * (Math.cos(a) * rad + 5), 6.2, centerZ + Math.sin(a) * rad * .95, g);
-      wall.rotation.y = -a + (side < 0 ? Math.PI : 0);
+      const wall = box(4.2, 9.5, .8, M(0xdfc49a), side * (Math.cos(a) * rad + 5), 5.4, centerZ + Math.sin(a) * rad * .95, g);
+      wall.rotation.y = -a + Math.PI / 2;
     }
     /* مظلة قماشية مقوسة مجزأة فوق الصفوف العليا فقط، بحافة عنابية */
     for (let sIdx = 0; sIdx < 7; sIdx++) {
       const a = (sIdx / 6 - .5) * 1.45, rad = 34;
-      const panel = box(11.5, .18, 7.5, M(0xf6ead2, .95, { side: THREE.DoubleSide }),
-        side * (Math.cos(a) * rad + 5), 14.6, centerZ + Math.sin(a) * rad * .95, g);
-      panel.rotation.y = -a + (side < 0 ? Math.PI : 0);
+      const panel = new THREE.Mesh(new THREE.ConeGeometry(6.3, 2.1, 4, 1),
+        M(0xfaf3e2, .95, { side: THREE.DoubleSide, flatShading: true }));
+      panel.scale.set(1.05, 1, .62);
+      panel.position.set(side * (Math.cos(a) * rad + 5), 15.1, centerZ + Math.sin(a) * rad * .95);
+      panel.rotation.y = -a + (side < 0 ? Math.PI : 0) + Math.PI / 4;
+      panel.castShadow = true; g.add(panel);
+      const mast = cyl(.09, .09, 3.4, MAT.steel, side * (Math.cos(a) * rad + 5), 17.6, centerZ + Math.sin(a) * rad * .95, g, 6);
       const trim = box(11.5, .5, .18, MAT.maroon,
         side * (Math.cos(a) * (rad - 4.8) + 5), 13.6, centerZ + Math.sin(a) * (rad - 4.8) * .95, g);
-      trim.rotation.y = -a + (side < 0 ? Math.PI : 0);
+      trim.rotation.y = -a + Math.PI / 2;
     }
     for (let sIdx = 0; sIdx < 8; sIdx++) {
       const a = (sIdx / 7 - .5) * 1.55, rad = 39;
       cyl(.17, .17, 15.5, MAT.steel, side * (Math.cos(a) * rad + 5), 7.7, centerZ + Math.sin(a) * rad * .95, g, 6);
     }
     /* جمهور كثيف */
-    const crowdGeo = new THREE.CapsuleGeometry(.32, .7, 3, 7);
+    const crowdGeo = new THREE.CapsuleGeometry(.31, .62, 4, 9);
     const crowd = new THREE.InstancedMesh(crowdGeo, M(0xffffff, .95), 650);
     const col = new THREE.Color();
-    const palette = [0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xf3e5cb, 0xc23a30, 0x7a1e1e, 0x3a4a6b, 0x222222];
+    const palette = [0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xfbf7ee, 0xf3e5cb, 0xe8e2d4, 0x7a1e1e];
     let ci = 0;
     for (let r = 0; r < rows && ci < 650; r++) for (let k = 0; k < 72 && ci < 650; k++) {
-      if (Math.random() < .18) continue;
+      if (Math.random() < .52) continue;
       const a = (Math.random() - .5) * 1.48, rad = 20 + r * 1.7;
-      m4.identity(); m4.setPosition(side * (Math.cos(a) * rad + 5), 1.95 + r * .95, centerZ + Math.sin(a) * rad * .95);
+      m4.identity(); m4.setPosition(side * (Math.cos(a) * rad + 5), 1.82 + r * .95, centerZ + Math.sin(a) * rad * .95);
       crowd.setMatrixAt(ci, m4);
       crowd.setColorAt(ci, col.setHex(palette[Math.floor(Math.random() * palette.length)]));
       ci++;
     }
     crowd.count = ci; g.add(crowd);
-    const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.24, 8, 7), M(0xffffff, .92), ci);
+    const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.27, 10, 8), M(0xffffff, .92), ci);
     const shemPalette = [0xc23a30, 0xc23a30, 0xfbf7ee, 0xfbf7ee, 0xc98d5e];
     const mm = new THREE.Matrix4(), pp = new THREE.Vector3(), qq = new THREE.Quaternion(), ss = new THREE.Vector3(1, 1.15, 1);
     for (let i2 = 0; i2 < ci; i2++) {
@@ -512,24 +586,56 @@ function camelSilhouette(scale, mat) {
       heads.setColorAt(i2, col.setHex(shemPalette[Math.floor(Math.random() * shemPalette.length)]));
     }
     g.add(heads);
+    const drapes = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(.29, .42, .58, 9, 1, true), M(0xffffff, .92, { side: THREE.DoubleSide }), ci);
+    for (let i2 = 0; i2 < ci; i2++) {
+      crowd.getMatrixAt(i2, mm); pp.setFromMatrixPosition(mm); pp.y += .52;
+      mm.compose(pp, qq, new THREE.Vector3(1, 1, 1)); drapes.setMatrixAt(i2, mm);
+      heads.getColorAt(i2, col); drapes.setColorAt(i2, col);
+    }
+    g.add(drapes);
   });
   /* منصة البعد الإعلامي وسط المدرج الشرقي */
   {
-    const g = new THREE.Group(); g.position.set(30, 6.2, centerZ); g.rotation.y = -Math.PI / 2; gArena.add(g);
-    box(13, .7, 6, MAT.woodD, 0, 0, 0, g);
-    box(13, 2.6, .5, MAT.maroon, 0, 1.6, -2.8, g);
+    const g = new THREE.Group(); g.position.set(25.5, 9.4, centerZ); g.rotation.y = -Math.PI / 2; gArena.add(g);
+    box(14.5, .8, 7, MAT.woodD, 0, 0, 0, g);
+    box(14.5, .35, 7.2, MAT.gold, 0, -.45, 0, g);
+    box(14.5, 3.1, .5, MAT.maroon, 0, 1.85, -3.2, g);
+    /* مظلة قماشية فوق المنصة بأعمدة */
+    const mCanopy = new THREE.Mesh(new THREE.ConeGeometry(8.6, 2.2, 4, 1),
+      M(0xfaf3e2, .95, { side: THREE.DoubleSide, flatShading: true }));
+    mCanopy.scale.set(1.12, 1, .55); mCanopy.position.set(0, 6.4, -.4);
+    mCanopy.rotation.y = Math.PI / 4; mCanopy.castShadow = true; g.add(mCanopy);
+    [-6.6, 6.6].forEach(px => [-3, 2.6].forEach(pz => cyl(.09, .09, 6, MAT.steel, px, 3, pz, g, 6)));
+    /* درابزين أمامي وطاولة إعلاميين وشاشات */
+    box(14.2, .09, .09, MAT.steel, 0, 1.75, 3.35, g);
+    for (let px = -6.8; px <= 6.8; px += 1.7) cyl(.045, .045, 1.35, MAT.steel, px, 1.05, 3.35, g, 5);
+    box(12.5, .18, 1.1, MAT.wood, 0, 1.25, 2.55, g);
+    [-4.5, -1.5, 1.5, 4.5].forEach(px => {
+      box(1.5, .95, .1, M(0x22303e, .3, { emissive: 0x2a5a7a, emissiveIntensity: .8 }), px, 1.95, 2.75, g);
+    });
     const c = document.createElement("canvas"); c.width = 1024; c.height = 192;
     const g2 = c.getContext("2d"); g2.fillStyle = "#7a1e1e"; g2.fillRect(0,0,1024,192);
     g2.fillStyle = "#fdf3e3"; g2.textAlign = "center"; g2.font = "900 96px Tajawal, sans-serif";
     g2.fillText("منصة البعد الإعلامي", 512, 128);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.15), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }));
-    sign.position.set(0, 1.6, -3.08); sign.rotation.y = Math.PI; g.add(sign);
-    for (let i = 0; i < 4; i++) { /* كاميرات على حوامل */
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 2.5), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }));
+    sign.position.set(0, 1.85, -2.92); g.add(sign); /* اللوحة تواجه الساحة */
+    for (let i = 0; i < 4; i++) { /* كاميرات بث على حوامل ثلاثية */
       const cx = -4.5 + i * 3;
-      cyl(.06, .06, 1.7, MAT.dark, cx, 1.2, 1.2, g, 5);
-      box(.85, .55, 1.25, MAT.dark, cx, 2.25, 1.2, g);
-      cyl(.2, .24, .5, MAT.steel, cx, 2.25, 2, g, 9).rotation.x = Math.PI / 2;
+      for (let leg = 0; leg < 3; leg++) {
+        const a = leg / 3 * Math.PI * 2;
+        const l = cyl(.045, .045, 2.1, MAT.dark, cx + Math.cos(a) * .42, 1.05, 1.15 + Math.sin(a) * .42, g, 5);
+        l.rotation.z = Math.cos(a) * .42; l.rotation.x = -Math.sin(a) * .42;
+      }
+      box(.8, .62, 1.5, MAT.dark, cx, 2.35, 1.15, g);              /* جسم الكاميرا */
+      box(.55, .4, .5, M(0x2c3844), cx, 2.85, .72, g);             /* منظار */
+      cyl(.24, .3, .85, MAT.dark, cx, 2.35, 2.25, g, 12).rotation.x = Math.PI / 2; /* عدسة */
+      cyl(.19, .19, .06, M(0x7ac4e8, .15, { metalness: .4, emissive: 0x1a4a6a, emissiveIntensity: .8 }), cx, 2.35, 2.7, g, 12).rotation.x = Math.PI / 2;
+      const tally = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6),
+        M(0xff2a2a, .3, { emissive: 0xff0000, emissiveIntensity: 2.4 }));
+      tally.position.set(cx, 2.78, 1.85); g.add(tally);           /* ضوء التسجيل */
+      box(.7, .12, .12, MAT.dark, cx + .55, 2.15, .7, g);          /* مقبض تحكم */
     }
   }
   const arenaFloor = box(30, .34, 38, MAT.track, 0, .17, centerZ, gArena);
@@ -541,6 +647,29 @@ function camelSilhouette(scale, mat) {
 
 /* ---------- أشخاص بثياب وشمغ وعقل ---------- */
 const walkers = [];
+let shemTexCache = {};
+function shemaghTex(color) {
+  if (shemTexCache[color]) return shemTexCache[color];
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const base = "#" + color.toString(16).padStart(6, "0");
+  g.fillStyle = base; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = color === 0xfbf7ee ? "rgba(160,140,110,.55)" : "rgba(255,255,255,.75)";
+  g.lineWidth = 2;
+  for (let i = 0; i <= 128; i += 16) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke();
+  }
+  g.strokeStyle = color === 0xfbf7ee ? "rgba(160,140,110,.3)" : "rgba(120,10,10,.5)";
+  for (let i = 8; i <= 128; i += 16) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke();
+    g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  shemTexCache[color] = t; return t;
+}
 function person(x, z, parent, opts = {}) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   g.rotation.y = opts.rot ?? Math.random() * 6.28;
@@ -549,12 +678,29 @@ function person(x, z, parent, opts = {}) {
   const legs = [];
   [-1, 1].forEach(sd => {
     const hip = new THREE.Group(); hip.position.set(sd * .17, .98, 0); g.add(hip);
-    cyl(.11, .09, .92, M(0xf0ead8), 0, -.46, 0, hip, 7);
-    box(.17, .1, .34, M(0x4a3421), 0, -.94, .07, hip);
+    cyl(.115, .085, .92, skin, 0, -.46, 0, hip, 9);
+    box(.19, .06, .42, M(0x6b4225), 0, -.95, .09, hip);          /* نعل */
+    box(.05, .05, .3, M(0x4a3421), 0, -.9, .1, hip);             /* سير النعل */
     legs.push(hip);
   });
-  const robe = new THREE.Mesh(new THREE.CylinderGeometry(.34, .52, 1.62, 12), thobe);
-  robe.position.y = 1.06; robe.castShadow = true; g.add(robe);
+  const robePts = [];
+  [[.001,0],[.5,0],[.52,.12],[.46,.55],[.4,1.0],[.36,1.35],[.37,1.58],[.3,1.72],[.16,1.8]]
+    .forEach(pt => robePts.push(new THREE.Vector2(pt[0], pt[1])));
+  const robeGeo = new THREE.LatheGeometry(robePts, 28);
+  { /* طيات قماش عمودية في أسفل الثوب */
+    const pos = robeGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const a = Math.atan2(z, x), fold = Math.sin(a * 9) * .028 * Math.max(0, 1 - y / 1.5);
+      const r = Math.hypot(x, z) + fold;
+      if (r > .01) { pos.setX(i, Math.cos(a) * r); pos.setZ(i, Math.sin(a) * r); }
+    }
+    robeGeo.computeVertexNormals();
+  }
+  const robe = new THREE.Mesh(robeGeo, thobe);
+  robe.position.y = .16; robe.castShadow = true; g.add(robe);
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(.5, .028, 6, 28), thobe);
+  hem.rotation.x = Math.PI / 2; hem.position.y = .18; g.add(hem);
   const chest = new THREE.Mesh(new THREE.SphereGeometry(.36, 12, 9), thobe);
   chest.scale.set(1.12, .82, .78); chest.position.y = 1.86; chest.castShadow = true; g.add(chest);
   cyl(.15, .17, .16, thobe, 0, 2.06, 0, g, 9);
@@ -573,11 +719,17 @@ function person(x, z, parent, opts = {}) {
   const arms = [];
   [-1, 1].forEach(sd => {
     const sh = new THREE.Group(); sh.position.set(sd * .42, 1.9, 0); g.add(sh);
-    cyl(.1, .085, .62, thobe, 0, -.3, 0, sh, 7);
+    cyl(.13, .1, .62, thobe, 0, -.3, 0, sh, 10);
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(.105, .03, 6, 12), thobe);
+    cuff.rotation.x = Math.PI / 2; cuff.position.y = -.58; sh.add(cuff);
     const el = new THREE.Group(); el.position.y = -.6; sh.add(el);
     cyl(.08, .065, .55, thobe, 0, -.26, 0, el, 7);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 7), skin);
-    hand.scale.y = 1.35; hand.position.y = -.6; el.add(hand);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(.095, 10, 8), skin);
+    hand.scale.set(.85, 1.45, 1); hand.position.y = -.62; el.add(hand);
+    for (let fi = 0; fi < 4; fi++) {
+      const finger = cyl(.02, .017, .17, skin, -.055 + fi * .037, -.8, .01, el, 5);
+      finger.rotation.x = .12;
+    }
     sh.rotation.z = sd * .14; el.rotation.x = -.28;
     arms.push({ sh, el });
   });
@@ -591,13 +743,18 @@ function person(x, z, parent, opts = {}) {
     eye.position.set(sd * .095, .05, .235); headG.add(eye);
     box(.11, .03, .02, MAT.dark, sd * .095, .13, .24, headG);
   });
-  const beard = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), M(0x2a2018));
-  beard.scale.set(.85, .9, .7); beard.position.set(0, -.17, .1); headG.add(beard);
+  const beard = new THREE.Mesh(new THREE.SphereGeometry(.21, 12, 9), M(0x2a2018));
+  beard.scale.set(.88, 1.05, .72); beard.position.set(0, -.19, .09); headG.add(beard);
+  box(.2, .05, .05, M(0x2a2018), 0, -.09, .25, headG);            /* شارب */
+  [-1, 1].forEach(sd => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), skin);
+    ear.scale.set(.5, 1, .8); ear.position.set(sd * .26, -.02, 0); headG.add(ear);
+  });
   const shemCol = opts.shemagh ?? (Math.random() < .68 ? 0xc23a30 : 0xfbf7ee);
-  const shemMat = M(shemCol, .92, { side: THREE.DoubleSide });
+  const shemMat = new THREE.MeshStandardMaterial({ map: shemaghTex(shemCol), side: THREE.DoubleSide, roughness: .92 });
   const cap = new THREE.Mesh(new THREE.SphereGeometry(.3, 14, 8, 0, Math.PI * 2, 0, 1.25), shemMat);
   cap.position.y = .1; cap.castShadow = true; headG.add(cap);
-  const drape = new THREE.Mesh(new THREE.CylinderGeometry(.31, .46, .78, 12, 1, true, 2.2, 4.4), shemMat);
+  const drape = new THREE.Mesh(new THREE.CylinderGeometry(.32, .5, .92, 16, 1, true, 2.2, 4.4), shemMat);
   drape.position.y = -.22; drape.castShadow = true; headG.add(drape);
   [.3, .36].forEach((y, i) => {
     const agal = new THREE.Mesh(new THREE.TorusGeometry(.265 - i * .012, .04, 6, 18), MAT.dark);
@@ -624,6 +781,19 @@ for (let i = 0; i < 30; i++) {
       bisht: i === 3 || i === 17 });
 }
 person(-13, -64, gArena, { bisht: true }); person(13.5, -70, gArena);
+/* مصورون/إعلاميون واقفون خلف كاميرات منصة البعد الإعلامي (المنصة عند x=30,z=-78) */
+[-82.5, -79.5, -76.5, -73.5].forEach((wz, i) => {
+  const cam = person(25.6, wz, gArena, { rot: -Math.PI / 2, scale: .96, bisht: i === 1 });
+  cam.position.y = 9.8;
+  cam.userData.parts.arms[0].sh.rotation.x = -1.05;
+  cam.userData.parts.arms[1].sh.rotation.x = -1.05;
+  cam.userData.parts.arms[0].el.rotation.x = -.35;
+  cam.userData.parts.arms[1].el.rotation.x = -.35;
+});
+[-81, -75].forEach(wz => { /* إعلاميون جالسون/واقفون عند الطاولة */
+  const rep2 = person(24.7, wz, gArena, { rot: -Math.PI / 2, scale: .92 });
+  rep2.position.y = 9.8;
+});
 person(-12, -90, gArena); person(12.5, -92, gArena, { bisht: true });
 
 /* ---------- الإبل ---------- */
@@ -820,13 +990,31 @@ const leader = person(0, 0, gTrack, { stick: true });
 /* ---------- سيارات المسارات الترابية ---------- */
 function car(x, z, color, parent) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
-  box(2.1, .85, 4.6, M(color, .35, { metalness: .5 }), 0, .85, 0, g);
-  box(1.9, .8, 2.4, M(0x2c3844, .25, { metalness: .4 }), 0, 1.6, -.2, g);
-  [[-.95, 1.5], [.95, 1.5], [-.95, -1.5], [.95, -1.5]].forEach(([wx, wz]) => {
-    const w = cyl(.42, .42, .3, MAT.dark, wx, .42, wz, g, 12);
-    w.rotation.z = Math.PI / 2;
+  const paint = M(color, .3, { metalness: .55 });
+  const body = box(2.15, .95, 4.9, paint, 0, .92, 0, g);
+  box(2.2, .35, 5, paint, 0, .48, 0, g);
+  const cabin = box(1.95, .92, 2.7, M(0x22303e, .18, { metalness: .45 }), 0, 1.82, -.25, g);
+  box(2.02, .16, 2.85, paint, 0, 2.34, -.25, g);                 /* سقف */
+  [-.85, .85].forEach(rx => box(.09, .09, 2.5, MAT.dark, rx, 2.48, -.25, g)); /* قضبان سقف */
+  [-1.02, 1.02].forEach(sx => {                                  /* مرايا ومقابض */
+    box(.3, .2, .12, paint, sx, 1.72, 1.02, g);
+    box(.06, .07, .5, MAT.dark, sx, 1.18, .2, g);
+    box(.06, .07, .5, MAT.dark, sx, 1.18, -1.05, g);
   });
-  box(2.14, .3, .2, MAT.gold, 0, .75, 2.32, g);
+  box(1.7, .5, .14, M(0x2a2a2a, .5, { metalness: .4 }), 0, .95, 2.48, g); /* شبك أمامي */
+  [-.72, .72].forEach(hx => {
+    box(.5, .24, .12, M(0xfff3cf, .25, { emissive: 0xffe9b0, emissiveIntensity: .9 }), hx, 1.12, 2.5, g);
+    box(.5, .2, .12, M(0xb02020, .4, { emissive: 0x7a0d0d, emissiveIntensity: .7 }), hx, 1.12, -2.5, g);
+  });
+  box(1.1, .3, .06, MAT.white, 0, .62, 2.52, g);                 /* لوحة */
+  [[-1, 1.62], [1, 1.62], [-1, -1.62], [1, -1.62]].forEach(([wx, wz]) => {
+    const w = cyl(.47, .47, .34, M(0x1c1c1c, .9), wx, .47, wz, g, 18);
+    w.rotation.z = Math.PI / 2;
+    const hub = cyl(.24, .24, .37, M(0xc8ccd0, .35, { metalness: .7 }), wx, .47, wz, g, 12);
+    hub.rotation.z = Math.PI / 2;
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(.56, .1, 6, 12, Math.PI), paint);
+    arch.position.set(wx * 1.02, .5, wz); arch.rotation.y = Math.PI / 2; g.add(arch);
+  });
   return g;
 }
 [[-23.8, -40, 0xf2f2f2], [-23.8, 30, 0xc8ccd0], [23.8, -16, 0x8a2a22], [23.8, 58, 0xf2f2f2], [-23.8, 84, 0x3a4a6b]]
@@ -933,7 +1121,11 @@ function animate() {
     p.legs[1].rotation.x = Math.sin(ph + Math.PI) * .5;
     p.arms[0].sh.rotation.x = Math.sin(ph + Math.PI) * .38;
     p.arms[1].sh.rotation.x = Math.sin(ph) * .38;
-    w.g.position.y = Math.abs(Math.sin(ph)) * .05;
+    w.g.position.y = Math.abs(Math.sin(ph)) * .06;
+    w.g.rotation.x = .045;
+    p.headG.rotation.y = Math.sin(ph * .5) * .14;
+    p.arms[0].el.rotation.x = -.3 - Math.max(0, Math.sin(ph + Math.PI)) * .3;
+    p.arms[1].el.rotation.x = -.3 - Math.max(0, Math.sin(ph)) * .3;
   }
   if (caravan.length) {
     const lead = caravan[0].g.position;
