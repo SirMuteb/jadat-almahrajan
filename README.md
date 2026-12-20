@@ -7,3 +7,6 @@
 - خطة التصميم والبحث في DESIGN-PLAN.md.
 
 تشغيل محلي: `python3 -m http.server 8000` ثم افتح http://localhost:8000
+
+
+نموذج الجمل ثلاثي الأبعاد: Dromedary Camel من Mint (https://mint.gg/free-3d-models/dromedary-camel) برخصة CC0 1.0، مضغوط بـgltf-transform.
